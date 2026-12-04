@@ -5,6 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** Format number as money (2 decimals). */
 export function formatMoney(n: number | string | null | undefined): string {
   const v = typeof n === "string" ? parseFloat(n) : n ?? 0;
   if (Number.isNaN(v)) return "0.00";
@@ -14,8 +15,10 @@ export function formatMoney(n: number | string | null | undefined): string {
   });
 }
 
+/** Alias used by app pages. */
+export const formatCurrency = formatMoney;
+
 export function todayISO(): string {
-  // Asia/Dubai
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dubai" });
 }
 
