@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { usernameToEmail } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,80 +16,72 @@ export default function LoginPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
     setError("");
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
-    });
-    const data = await res.json();
-    setLoading(false);
-    if (!res.ok) {
-      setError(data.error || "Login failed");
-      return;
+    setLoading(true);
+    try {
+      const supabase = createClient();
+      const email = usernameToEmail(username);
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (authError) {
+        setError(authError.message || "Invalid username or password");
+        setLoading(false);
+        return;
+      }
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setError("Something went wrong. Please try again.");
+      setLoading(false);
     }
-    router.push("/");
-    router.refresh();
   }
 
   return (
-    <div className="min-h-screen grid place-items-center px-4">
+    <div className="min-h-dvh flex items-center justify-center p-4 bg-gradient-to-b from-brand-50 to-surface">
       <div className="w-full max-w-sm">
-        <div className="card p-7 sm:p-8 shadow-card">
-          <div className="flex flex-col items-center mb-6">
-            <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-brand-pink to-brand-blue grid place-items-center text-white text-xl shadow-soft mb-3">
-              📘
-            </div>
-            <h1 className="text-xl font-extrabold tracking-tight">
-              <span className="text-brand-pink">Fly</span>
-              <span className="text-brand-blue">Book</span>
-            </h1>
-            <p className="text-sm text-slate-400 mt-1">Sign in to continue</p>
+        <div className="text-center mb-8">
+          <div className="inline-flex h-16 w-16 items-center justify-center rounded-3xl bg-brand-600 text-white text-2xl font-bold shadow-lg shadow-brand-600/30 mb-4">
+            FB
           </div>
-
-          {error && (
-            <div className="mb-4 rounded-xl bg-red-50 text-red-700 text-sm px-3 py-2.5 border border-red-100">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={onSubmit} className="flex flex-col gap-3">
-            <label className="label">
-              Username
-              <input
-                className="input"
-                autoComplete="username"
-                autoFocus
-                required
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin"
-              />
-            </label>
-            <label className="label">
-              Password
-              <input
-                className="input"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-              />
-            </label>
-            <button
-              type="submit"
-              className="btn-primary w-full mt-1"
-              disabled={loading}
-            >
-              {loading ? "Signing in…" : "Sign in"}
-            </button>
-          </form>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">FlyBook</h1>
+          <p className="text-sm text-slate-500 mt-1">Debit &amp; Credit Money Book</p>
         </div>
-        <p className="text-center text-xs text-slate-400 mt-5">
-          All rights reserved © Mohammed Shareef K
+
+        <form onSubmit={onSubmit} className="bento-lg p-6 space-y-4">
+          <Input
+            id="username"
+            label="Username"
+            autoComplete="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Enter username"
+            required
+            autoFocus
+          />
+          <Input
+            id="password"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Enter password"
+            required
+          />
+          {error && (
+            <div className="text-sm text-rose-600 bg-rose-50 rounded-xl px-3 py-2">{error}</div>
+          )}
+          <Button type="submit" className="w-full" loading={loading}>
+            Sign in
+          </Button>
+        </form>
+
+        <p className="text-center text-xs text-slate-400 mt-6">
+          Use the username configured in Supabase Auth.
+          <br />
+          Mapped as username@flybook.local
         </p>
       </div>
     </div>

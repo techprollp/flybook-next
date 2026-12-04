@@ -10,30 +10,31 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          pink: "#e91e8c",
-          blue: "#2563eb",
-          soft: "#ff6b9d",
+          50: "#f0f7ff",
+          100: "#e0effe",
+          200: "#b9ddfe",
+          300: "#7cc2fd",
+          400: "#36a5fa",
+          500: "#0c8aeb",
+          600: "#006cc9",
+          700: "#0156a3",
+          800: "#064986",
+          900: "#0b3d6f",
+          950: "#07274a",
         },
         surface: {
-          DEFAULT: "#ffffff",
-          muted: "#f8f9fb",
-          border: "#eef0f4",
+          DEFAULT: "#f5f5f7",
+          card: "#ffffff",
         },
       },
-      boxShadow: {
-        soft: "0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06)",
-        card: "0 1px 3px rgba(16,24,40,.04), 0 12px 32px rgba(16,24,40,.06)",
-        modal: "0 24px 64px rgba(16,24,40,.14)",
+      borderRadius: {
+        "2xl": "1rem",
+        "3xl": "1.25rem",
+        "4xl": "1.5rem",
       },
-      fontFamily: {
-        sans: [
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "SF Pro Display",
-          "Segoe UI",
-          "system-ui",
-          "sans-serif",
-        ],
+      boxShadow: {
+        bento: "0 2px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04)",
+        "bento-lg": "0 8px 30px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04)",
       },
     },
   },

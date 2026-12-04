@@ -1,13 +1,30 @@
-# FlyBook – Debit & Credit Money Book
+# FlyBook — Cloudflare-ready Next.js + Supabase
 
-Cloudflare-ready **Next.js + Supabase** application.
+Debit/Credit money book with mobile Apple/Bento UI, Supabase Auth & RLS, PDF reports, and OpenNext Cloudflare Workers deployment.
+
+## Features
+
+- Debit/Credit CRUD (bills) with date + time
+- Dashboard totals
+- Daily Coins
+- Members directory
+- Daily Notes
+- Cash Denomination (AED)
+- FLYNCND (AWB entries)
+- Day Open / Close lock
+- Date-wise reports + PDF export with members summary
+- Mobile Apple/Bento UI + responsive desktop
+- Supabase persistent storage + Auth + RLS
+- PWA manifest
+- Cloudflare Workers (OpenNext)
 
 ## Login
 
-The login form is blank (no pre-filled demo credentials).  
+The login form is blank (no pre-filled demo credentials).
+
 Enter the username you configured in Supabase Auth. The app maps `username` → `username@flybook.local`.
 
-**Change the password after first login.**
+Change the password after first login.
 
 ## Supabase setup
 
@@ -36,36 +53,64 @@ npm install
 npm run dev
 ```
 
+Open [http://localhost:3000](http://localhost:3000).
+
 ## Cloudflare Workers deployment
 
-This package uses the OpenNext Cloudflare adapter.
+This package uses the OpenNext Cloudflare adapter (`@opennextjs/cloudflare` + Wrangler v4).
 
 ```bash
 npm install
-npm run preview
-npm run deploy
+npm run preview   # local Workers preview
+npm run deploy    # build + deploy to Cloudflare
 ```
 
-For Cloudflare Workers Builds, set the two public Supabase environment variables in the project's Build Variables/Secrets:
+### Cloudflare Workers Builds (Git / Dashboard)
+
+In the Worker project settings:
+
+| Setting | Value |
+|--------|--------|
+| **Build command** | `npx opennextjs-cloudflare build` |
+| **Deploy command** | (leave default / Wrangler deploy) |
+| **Root directory** | project root (where `package.json` is) |
+
+Do **not** set the build command to `npm install` — Cloudflare already installs dependencies before your build command runs.
+
+Set these **Build variables / Secrets** (and production Worker variables):
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-Cloudflare's current documentation supports the OpenNext adapter for existing Next.js projects. The included `wrangler.toml` and `open-next.config.ts` are already configured for it.
+Config files included: `wrangler.jsonc`, `open-next.config.ts`.
 
-## Included
+## Project structure
 
-- Debit/Credit CRUD
-- Dashboard totals
-- Daily Coins
-- Members
-- Date-wise reports
-- PDF export with members summary
-- Mobile Apple/Bento UI
-- Responsive desktop UI
-- Supabase persistent storage
-- Supabase Auth
-- Row Level Security
-- FlyBook branding
-- PWA manifest
-- Cloudflare Workers configuration
+```
+src/
+  app/
+    login/          Auth
+    dashboard/      Totals + bento tiles
+    bills/          Debit/Credit CRUD
+    coins/          Daily coins
+    members/        Directory
+    notes/          Daily notes
+    denomination/   AED cash count
+    flyncnd/        AWB entries
+    day-open/       Open/close lock
+    reports/        Date-wise + PDF
+  components/
+    layout/         AppShell (sidebar + mobile nav)
+    ui/             Button, Input, Select, Card
+  lib/
+    supabase/       Browser + server clients, middleware
+supabase/
+  schema.sql        Full schema + RLS policies
+```
+
+## Environment
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
+```
